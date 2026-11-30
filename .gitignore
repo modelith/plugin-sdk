@@ -154,3 +154,8 @@ target/
 # build outputs of packages/typescript
 packages/typescript/dist/
 packages/typescript/schema/
+
+# テストの質を測るときの出力（scripts/coverage.sh・scripts/mutation.sh）
+packages/typescript/reports/
+**/mutants.out*/
+.stryker-tmp/

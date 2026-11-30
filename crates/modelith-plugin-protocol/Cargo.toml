@@ -23,6 +23,9 @@ ts-rs = { version = "12.0.1", optional = true }
 [dev-dependencies]
 # 自身を codegen 付きで読み、`cargo test` だけで生成物の最新性（tests/generated.rs）を検証できるようにする。
 modelith-plugin-protocol = { path = ".", features = ["codegen"] }
+# プロパティベーステスト（tests/properties.rs）
+proptest = "1"
+regex-lite = "0.1"
 
 [lints]
 workspace = true

@@ -45,6 +45,25 @@ examples/*.json  ← checked by both Rust (serde) and TypeScript (the JSON Schem
 | TypeScript tests | `npm test --prefix packages/typescript` |
 | Check the code examples in the READMEs and tutorials | `npm run test:integration --prefix packages/typescript` |
 | Harness tests | `tests/harness/node_modules/.bin/bats tests/harness/{unit,integration}` |
+| Test coverage (slow; not part of `check.sh`) | `scripts/coverage.sh` |
+| Mutation testing (slow; not part of `check.sh`) | `scripts/mutation.sh rust` / `scripts/mutation.sh ts` |
+
+### Measuring test quality
+
+Besides whether the tests pass, we measure how much code they reach and how well they notice broken code.
+Both take a while, so they run weekly (and on demand) in the `Quality` workflow (`.github/workflows/quality.yml`), not on every pull request.
+The numbers do not fail the workflow yet; read them in the job summary and the artifacts.
+
+- **Property-based tests** run with the normal tests. `crates/modelith-plugin-protocol/tests/properties.rs` (proptest) checks that the
+  Rust plugin ID check and `PLUGIN_ID_PATTERN` agree on every string, and that IDs, text edits and diagnostics survive a JSON round trip.
+  `packages/typescript/src/properties.test.ts` (fast-check) checks the folder-escape check, the plugin ID check, module detection, and that
+  `validatePlugin` never throws. A failing input is shrunk to a small one; proptest keeps it in `tests/properties.proptest-regressions` (commit that file).
+- **Coverage**: `scripts/coverage.sh` (cargo-llvm-cov for Rust, Vitest's v8 provider for TypeScript). Install
+  `rustup component add llvm-tools-preview && cargo install --locked cargo-llvm-cov` first.
+- **Mutation testing**: `scripts/mutation.sh rust` (cargo-mutants, `cargo install --locked cargo-mutants`) and `scripts/mutation.sh ts` (Stryker).
+  A surviving mutant is a change the tests did not notice: a candidate for a new test, unless the change does not alter behavior.
+  Stryker edits the TypeScript files in place and restores them afterwards, because the tests read `../../schema`; if you stop it midway, check `git status`.
+- There is no performance test: the SDK only defines types and validates small files, so there is nothing whose speed users wait on.
 
 ## Changing the contract
 
