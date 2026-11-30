@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "ミューテーションテスト（scripts/mutation.sh ts）。テストはスキーマ（../../schema）を読むので、別の場所に写さず、その場で書き換えて試す（inPlace）。tsconfigFile は、TypeScript 7 に無い API を Stryker が呼ばないよう、無いファイルを指す",
+  "testRunner": "vitest",
+  "mutate": [
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "!src/generated/**",
+    "!src/bin.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "inPlace": true,
+  "ignoreStatic": true,
+  "tsconfigFile": "stryker-no-tsconfig.json",
+  "reporters": [
+    "clear-text",
+    "progress",
+    "html",
+    "json"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": null
+  }
+}
