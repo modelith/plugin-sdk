@@ -26,6 +26,12 @@ modelith-plugin-protocol = { path = ".", features = ["codegen"] }
 # プロパティベーステスト（tests/properties.rs）
 proptest = "1"
 regex-lite = "0.1"
+# 性能テスト（benches/protocol.rs。cargo bench -p modelith-plugin-protocol）
+criterion = "0.8"
+
+[[bench]]
+name = "protocol"
+harness = false
 
 [lints]
 workspace = true
