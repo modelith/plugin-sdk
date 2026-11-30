@@ -5,6 +5,7 @@
   "mutate": [
     "src/**/*.ts",
     "!src/**/*.test.ts",
+    "!src/**/*.bench.ts",
     "!src/generated/**",
     "!src/bin.ts"
   ],

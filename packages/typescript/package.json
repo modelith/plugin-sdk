@@ -39,7 +39,8 @@
     "test": "vitest run --exclude 'src/**/*.integration.test.ts'",
     "test:integration": "vitest run src/docs.integration.test.ts",
     "coverage": "vitest run --coverage",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "bench": "vitest bench --run --reporter=verbose"
   },
   "dependencies": {
     "ajv": "^8.20.0",
