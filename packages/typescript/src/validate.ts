@@ -31,21 +31,35 @@ export interface Problem {
   message: string;
 }
 
+/** コンパイルした検査を、スキーマのオブジェクトごとに覚えておく（コンパイルが検査の時間のほとんどを占めるため）。 */
+const compiled = new WeakMap<object, ValidateFunction>();
+
+/**
+ * スキーマをコンパイルする。同じオブジェクトは 2 回目から覚えておいたものを返す。
+ * スキーマごとに Ajv を分けるので、同じ `$id` を持つ別のオブジェクトを渡しても衝突しない。
+ */
+function compile(schema: object): ValidateFunction {
+  const cached = compiled.get(schema);
+  if (cached !== undefined) return cached;
+  const validate = new Ajv2020.default({ strict: false, logger: false, allErrors: true }).compile(schema);
+  compiled.set(schema, validate);
+  return validate;
+}
+
 /** プラグインのフォルダを検査し、見つかった問題を並べる（無ければ空）。 */
 export function validatePlugin(folder: PluginFolder, schemas: Schemas): Problem[] {
-  const ajv = new Ajv2020.default({ strict: false, logger: false, allErrors: true });
   const manifestText = folder.read(MANIFEST_FILE);
   if (manifestText === undefined) return [error(MANIFEST_FILE, "not found")];
   const json = parseJson(manifestText);
   if (!json.ok) return [error(MANIFEST_FILE, `invalid JSON: ${json.message}`)];
-  const schemaErrors = check(ajv.compile(schemas.manifest), json.value);
+  const schemaErrors = check(compile(schemas.manifest), json.value);
   if (schemaErrors.length > 0) return schemaErrors.map((m) => error(MANIFEST_FILE, m));
   const manifest = json.value as PluginManifest;
   return [
     ...checkIdentity(folder, manifest),
     ...checkContributedIds(manifest),
     ...checkEntry(folder, manifest),
-    ...checkRules(folder, manifest, ajv.compile(schemas.ruleSet)),
+    ...checkRules(folder, manifest, compile(schemas.ruleSet)),
   ];
 }
 

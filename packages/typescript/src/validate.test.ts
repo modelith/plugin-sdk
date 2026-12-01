@@ -258,6 +258,48 @@ describe("validatePlugin", () => {
   });
 });
 
+describe("validatePlugin のスキーマのコンパイル", () => {
+  /** スキーマを包み、`$schema` を読んだ回数を数える（コンパイルのたびに読む。コンパイル済みの検査は読まない）。 */
+  function counted(schema: object): { schema: object; reads: () => number } {
+    let n = 0;
+    const proxy = new Proxy(schema, {
+      get(target, key, receiver) {
+        if (key === "$schema") n++;
+        return Reflect.get(target, key, receiver) as unknown;
+      },
+    });
+    return { schema: proxy, reads: () => n };
+  }
+
+  it("compiles each schema object once, however many folders it checks", () => {
+    // Arrange
+    const manifest = counted(schemas.manifest);
+    const ruleSet = counted(schemas.ruleSet);
+    const counting = { manifest: manifest.schema, ruleSet: ruleSet.schema };
+    const plugin = folder({ "modelith-plugin.json": rulesManifest, "rules.yaml": RULES });
+    validatePlugin(plugin, counting);
+    const after = [manifest.reads(), ruleSet.reads()];
+    // Act
+    const problems = validatePlugin(plugin, counting);
+    // Assert
+    expect(problems).toEqual([]);
+    expect([manifest.reads(), ruleSet.reads()]).toEqual(after);
+  });
+
+  it("keeps different schema objects apart", () => {
+    // Arrange: name を 3 文字までにした、別のマニフェストのスキーマ
+    const strict = structuredClone(schemas.manifest) as { properties: { name: Record<string, unknown> } };
+    strict.properties.name = { ...strict.properties.name, maxLength: 3 };
+    const plugin = folder({ "modelith-plugin.json": rulesManifest, "rules.yaml": RULES });
+    // Act
+    const loose = validatePlugin(plugin, schemas);
+    const tight = validatePlugin(plugin, { ...schemas, manifest: strict });
+    // Assert
+    expect(loose).toEqual([]);
+    expect(messages(tight)).toEqual(["modelith-plugin.json: error: name: must NOT have more than 3 characters"]);
+  });
+});
+
 describe("isInsideFolder", () => {
   it.each(["main.js", "./main.js", "dist/main.js", "dist/../main.js"])("accepts %s", (path: string) => {
     // Arrange（正常系。境界値: 一度下りて戻る）
