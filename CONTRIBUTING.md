@@ -50,8 +50,8 @@ examples/*.json  ← checked by both Rust (serde) and TypeScript (the JSON Schem
 
 ### Measuring test quality
 
-Besides whether the tests pass, we measure how much code they reach and how well they notice broken code.
-Both take a while, so they run weekly (and on demand) in the `Quality` workflow (`.github/workflows/quality.yml`), not on every pull request.
+Besides whether the tests pass, we measure how much code they reach, how well they notice broken code, and how fast the code is.
+These take a while, so they run weekly (and on demand) in the `Quality` workflow (`.github/workflows/quality.yml`), not on every pull request.
 The numbers do not fail the workflow yet; read them in the job summary and the artifacts.
 
 - **Property-based tests** run with the normal tests. `crates/modelith-plugin-protocol/tests/properties.rs` (proptest) checks that the
@@ -63,7 +63,12 @@ The numbers do not fail the workflow yet; read them in the job summary and the a
 - **Mutation testing**: `scripts/mutation.sh rust` (cargo-mutants, `cargo install --locked cargo-mutants`) and `scripts/mutation.sh ts` (Stryker).
   A surviving mutant is a change the tests did not notice: a candidate for a new test, unless the change does not alter behavior.
   Stryker edits the TypeScript files in place and restores them afterwards, because the tests read `../../schema`; if you stop it midway, check `git status`.
-- There is no performance test: the SDK only defines types and validates small files, so there is nothing whose speed users wait on.
+- **Performance tests** time what grows with use: reading and writing the registry index, reading rule sets and usage reports,
+  and checking plugin IDs (`cargo bench -p modelith-plugin-protocol`, criterion, `crates/modelith-plugin-protocol/benches/protocol.rs`),
+  and `validatePlugin` on 10, 100 and 1000 rules, receiving a host message and checking an ID
+  (`npm run --prefix packages/typescript bench`, Vitest, `packages/typescript/src/*.bench.ts`).
+  The inputs are built from `examples/`. `scripts/check.sh` runs each Rust benchmark once without timing it, so a broken benchmark fails the check;
+  a slow number does not fail anything, because the speed of a CI machine varies.
 
 ## Changing the contract
 

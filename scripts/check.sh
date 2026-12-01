@@ -54,6 +54,10 @@ stage_integration() {
   "$BATS" tests/harness/integration
   step "[integration] rust（生成物の最新性・examples の読み込み）"
   cargo test --workspace --test '*' --quiet
+  # 性能テストは測らずに 1 回ずつ通し、examples から入力を組み立てられることと、読み書きが失敗しないことだけを確かめる。
+  # 速さを測るのは cargo bench と、定期的に動く .github/workflows/quality.yml（CONTRIBUTING.md の「Measuring test quality」）
+  step "[integration] rust の性能テストが動くこと（benches。測らない）"
+  cargo test -p modelith-plugin-protocol --bench protocol --quiet
   step "[integration] typescript（README・手引きのコード例が今の SDK で動くか）"
   npm run --prefix "$TS" -s test:integration
 }
