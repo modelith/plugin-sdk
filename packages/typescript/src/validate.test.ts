@@ -228,6 +228,16 @@ describe("validatePlugin", () => {
     expect(messages(problems)[0]).toMatch(/^rules\.yaml: error: invalid YAML/);
   });
 
+  it("keeps only the first line of a YAML error, without the quoted lines after it", () => {
+    // Arrange（ファジングで見つかった形：yaml の誤りの文は、該当する行の抜き出しを後ろに付ける）
+    const plugin = folder({ "modelith-plugin.json": rulesManifest, "rules.yaml": 'rules: { "a"b: 1 }\n' });
+    // Act
+    const problems = validatePlugin(plugin, schemas);
+    // Assert
+    expect(problems).toHaveLength(1);
+    expect(problems[0]?.message).toMatch(/^invalid YAML: .* at line 1, column \d+$/);
+  });
+
   it("names an unknown key in a rule", () => {
     // Arrange（よくある綴りの誤り）
     const plugin = folder({ "modelith-plugin.json": rulesManifest, "rules.yaml": RULES.replace("incoming", "incomming") });
@@ -297,6 +307,26 @@ describe("validatePlugin のスキーマのコンパイル", () => {
     // Assert
     expect(loose).toEqual([]);
     expect(messages(tight)).toEqual(["modelith-plugin.json: error: name: must NOT have more than 3 characters"]);
+  });
+});
+
+describe("formatProblem", () => {
+  it("writes the file, the severity and the message on one line", () => {
+    // Arrange
+    const problem: Problem = { severity: "warning", file: "rules.yaml", message: "x" };
+    // Act・Assert
+    expect(formatProblem(problem)).toBe("rules.yaml: warning: x");
+  });
+
+  it.each([
+    ["\n", "a\nb"],
+    ["\r\n and the spaces around it", "a \r\n  b"],
+    ["\r", "a\rb"],
+  ])("replaces a line break (%s) with one space", (_name: string, message: string) => {
+    // Arrange（ファジングで見つかった形：JSON の誤りの文は、改行を含む入力の一部を含む）
+    const problem: Problem = { severity: "error", file: "modelith-plugin.json", message };
+    // Act・Assert
+    expect(formatProblem(problem)).toBe("modelith-plugin.json: error: a b");
   });
 });
 

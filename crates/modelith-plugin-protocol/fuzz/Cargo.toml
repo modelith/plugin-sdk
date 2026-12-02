@@ -1,0 +1,37 @@
+# Fuzzing (cargo-fuzz; CONTRIBUTING.md, "Measuring test quality").
+# It needs the nightly toolchain, so it stays out of the workspace and out of check.sh. It runs weekly in .github/workflows/quality.yml.
+#
+#   scripts/fuzz.sh [<seconds>] [<target>...]
+[package]
+name = "modelith-plugin-protocol-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+modelith-plugin-protocol = { path = ".." }
+regex-lite = "0.1"
+serde = "1"
+serde_json = "1"
+
+# Not part of the SDK's workspace (the usual cargo-fuzz layout)
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "ids"
+path = "fuzz_targets/ids.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "json"
+path = "fuzz_targets/json.rs"
+test = false
+doc = false
+bench = false

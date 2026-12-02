@@ -63,9 +63,12 @@ export function validatePlugin(folder: PluginFolder, schemas: Schemas): Problem[
   ];
 }
 
-/** 問題を 1 件 1 行の文にする（例: `rules.yaml: error: ...`）。 */
+/**
+ * 問題を 1 件 1 行の文にする（例: `rules.yaml: error: ...`）。
+ * ファイル名や文に改行があれば（JSON の誤りの文は入力の一部を含む）、空白 1 つに置き換える。
+ */
 export function formatProblem(p: Problem): string {
-  return `${p.file}: ${p.severity}: ${p.message}`;
+  return `${p.file}: ${p.severity}: ${p.message}`.replace(/\s*[\r\n]+\s*/g, " ");
 }
 
 function checkIdentity(folder: PluginFolder, manifest: PluginManifest): Problem[] {
@@ -199,7 +202,8 @@ function parseYamlText(text: string): Parsed {
   try {
     return { ok: true, value: parseYaml(text) };
   } catch (e) {
-    return { ok: false, message: (e as Error).message };
+    // yaml の誤りの文は、1 行目（何がどこで）の後に、該当する行の抜き出しが続く。問題は 1 件 1 行にするので、1 行目だけを使う
+    return { ok: false, message: (e as Error).message.split("\n", 1)[0]?.replace(/:$/, "") ?? "" };
   }
 }
 
