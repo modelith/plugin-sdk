@@ -66,7 +66,7 @@ examples/*.json  ← Rust（serde）と TS（JSON Schema）の両方で検証す
 | 生成物の再生成 | `UPDATE_GENERATED=1 cargo test -p modelith-plugin-protocol --test generated` |
 | TS のテスト | `npm test --prefix packages/typescript` |
 | ハーネスのテスト | `tests/harness/node_modules/.bin/bats tests/harness/{unit,integration}` |
-| カバレッジ・ミューテーションテスト・性能テスト（時間がかかるので check.sh に入れない。週に 1 回 CI で動く） | `scripts/coverage.sh`、`scripts/mutation.sh rust\|ts`、`cargo bench -p modelith-plugin-protocol`、`npm run --prefix packages/typescript bench`（CONTRIBUTING.md の「Measuring test quality」） |
+| カバレッジ・ミューテーションテスト・性能テスト・ファジング（時間がかかるので check.sh に入れない。週に 1 回 CI で動く） | `scripts/coverage.sh`、`scripts/mutation.sh rust\|ts`、`cargo bench -p modelith-plugin-protocol`、`npm run --prefix packages/typescript bench`、`scripts/fuzz.sh`（nightly と cargo-fuzz が要る）、`npm run --prefix packages/typescript fuzz`（CONTRIBUTING.md の「Measuring test quality」） |
 
 ## ハーネス（自動で動くもの）
 

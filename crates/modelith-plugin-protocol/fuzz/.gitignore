@@ -1,0 +1,6 @@
+target/
+artifacts/
+# Inputs added while fuzzing are not kept (only corpus/<target>/seed-* is committed)
+corpus/*/*
+!corpus/*/seed-*
+coverage/

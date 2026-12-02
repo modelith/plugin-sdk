@@ -6,6 +6,7 @@
     "src/**/*.ts",
     "!src/**/*.test.ts",
     "!src/**/*.bench.ts",
+    "!src/**/*.fuzz.ts",
     "!src/generated/**",
     "!src/bin.ts"
   ],

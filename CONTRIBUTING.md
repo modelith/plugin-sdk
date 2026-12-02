@@ -52,7 +52,7 @@ examples/*.json  ← checked by both Rust (serde) and TypeScript (the JSON Schem
 
 Besides whether the tests pass, we measure how much code they reach, how well they notice broken code, and how fast the code is.
 These take a while, so they run weekly (and on demand) in the `Quality` workflow (`.github/workflows/quality.yml`), not on every pull request.
-The numbers do not fail the workflow yet; read them in the job summary and the artifacts.
+The numbers do not fail the workflow yet; read them in the job summary and the artifacts. Fuzzing is the exception (see below).
 
 - **Property-based tests** run with the normal tests. `crates/modelith-plugin-protocol/tests/properties.rs` (proptest) checks that the
   Rust plugin ID check and `PLUGIN_ID_PATTERN` agree on every string, and that IDs, text edits and diagnostics survive a JSON round trip.
@@ -69,6 +69,18 @@ The numbers do not fail the workflow yet; read them in the job summary and the a
   (`npm run --prefix packages/typescript bench`, Vitest, `packages/typescript/src/*.bench.ts`).
   The inputs are built from `examples/`. `scripts/check.sh` runs each Rust benchmark once without timing it, so a broken benchmark fails the check;
   a slow number does not fail anything, because the speed of a CI machine varies.
+
+- **Fuzzing** changes the input while watching which code it reaches, and looks for an input that breaks a rule.
+  - Rust: `scripts/fuzz.sh [<seconds>] [<target>...]` (cargo-fuzz; needs `rustup toolchain install nightly --profile minimal && cargo install --locked cargo-fuzz`).
+    The targets live in `crates/modelith-plugin-protocol/fuzz` (outside the workspace, because they need nightly).
+    `ids`: the Rust plugin ID and rule ID checks agree with `PLUGIN_ID_PATTERN` and `RULE_ID_PATTERN` on any string.
+    `json`: any JSON either fails to read as a contract type or survives writing and reading back unchanged.
+  - TypeScript: `npm run --prefix packages/typescript fuzz -- [<seconds>] [<target>...]` (Jazzer.js). It compiles `src/` to
+    `reports/fuzz/js/` and runs each `src/*.fuzz.ts`. `validate`: for any manifest and rule file, `validatePlugin` never throws and
+    every problem prints as one line.
+  - Seeds are `fuzz/corpus/<target>/seed-*` (Rust, plus `examples/` for `json`) and `packages/typescript/fuzz/<target>/seed-*`.
+    An input that breaks a target is kept under `artifacts/`; after the fix, add it as a test or a seed.
+  - Unlike the measurements above, fuzzing fails the `Quality` workflow when it finds such an input, because that is a defect.
 
 ## Changing the contract
 
