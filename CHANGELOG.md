@@ -17,6 +17,11 @@ Before 1.0.0 (`apiVersion` `"0"`), any release may change the contract.
   `pluginUses`, the total, stays.
 - In the usage reports, the channel `other`: builds that are not published officially (local builds, builds that forks
   distribute) report this channel, so their counts can be told apart from the official builds (Modelith's ADR-0026).
+- In `ModelSnapshot`, what a plugin needs to read failure modes (Modelith's ADR-0031): `ModelElement.supertypes`
+  (the qualified names after `:>` and `:`), `ModelElement.attributes` (`ModelAttribute`: attributes written with a value,
+  the value as written, not evaluated), the relation kind `dependency`, and `ModelRelation.metadata`
+  (`failureOf` for `#failureOf dependency`). `ElementRelation` in the MCP reads gets `metadata` too.
+  All are optional, so snapshots from older hosts still read.
 
 ## [0.2.0] - 2026-11-24
 

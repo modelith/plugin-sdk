@@ -8,7 +8,7 @@
   {
     "type": "didChange",
     "version": 3,
-    "text": "part def Motor { port power : Power; }\nrequirement def Torque;\n",
+    "text": "part def Motor { port power : Power; }\nrequirement def Torque;\noccurrence def MotorStall :> FailureMode { attribute :>> severityRating = 7; }\n#failureOf dependency from MotorStall to Motor;\n",
     "model": {
       "elements": [
         {
@@ -17,6 +17,8 @@
           "kind": "part def",
           "phase": "SystemArchitecture",
           "ports": [{ "name": "power", "type": "Power", "direction": "in" }],
+          "supertypes": [],
+          "attributes": [],
           "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 38 } }
         },
         {
@@ -24,10 +26,24 @@
           "name": "Torque",
           "kind": "requirement def",
           "ports": [],
+          "supertypes": [],
+          "attributes": [],
           "range": { "start": { "line": 1, "character": 0 }, "end": { "line": 1, "character": 23 } }
+        },
+        {
+          "key": "MotorStall",
+          "name": "MotorStall",
+          "kind": "occurrence def",
+          "ports": [],
+          "supertypes": ["FMEA::FailureMode"],
+          "attributes": [{ "name": "severityRating", "value": "7" }],
+          "range": { "start": { "line": 2, "character": 0 }, "end": { "line": 2, "character": 77 } }
         }
       ],
-      "relations": [{ "id": "r1", "kind": "satisfy", "from": "Motor", "to": "Torque" }]
+      "relations": [
+        { "id": "r1", "kind": "satisfy", "from": "Motor", "to": "Torque" },
+        { "id": "r2", "kind": "dependency", "from": "MotorStall", "to": "Motor", "metadata": "failureOf" }
+      ]
     }
   },
   { "type": "runCommand", "requestId": 1, "command": "fmea.open" },

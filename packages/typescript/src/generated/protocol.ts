@@ -234,11 +234,26 @@ kind: string,
  */
 phase?: string, ports: Array<ModelPort>, 
 /**
+ * 特殊化・型の相手の修飾名（`:>`・`:`）。書いた順。
+ * 古いホストからは届かないので、TypeScript では省ける項目にする。
+ */
+supertypes?: Array<string>, 
+/**
+ * 値を書いた属性（`attribute :>> severityRating = 6;`）。書いた順。値の無い属性は含めない。
+ */
+attributes?: Array<ModelAttribute>, 
+/**
  * テキスト上の位置。
  */
 range: Range, };
 
-export type RelationKind = "satisfy" | "verify" | "frame" | "derivation" | "flow";
+export type ModelAttribute = { name: string, 
+/**
+ * `=` の右側のテキスト。文字列のリテラルは引用符を含む。
+ */
+value: string, };
+
+export type RelationKind = "satisfy" | "verify" | "frame" | "derivation" | "flow" | "dependency";
 
 export type ModelRelation = { id: string, kind: RelationKind, 
 /**
@@ -248,7 +263,11 @@ from: string,
 /**
  * 受ける側の要素の `key`。
  */
-to: string, };
+to: string, 
+/**
+ * 依存に付いた印（`#failureOf dependency …` なら `failureOf`）。印の無い関係では省く。
+ */
+metadata?: string, };
 
 export type ModelSnapshot = { elements: Array<ModelElement>, relations: Array<ModelRelation>, };
 
@@ -323,9 +342,9 @@ export type RelationDirection = "outgoing" | "incoming";
 export type ElementRelation = { 
 /**
  * 関係の種類。今の言葉は次の 13 個（一般の図に出る関係）。
- * - [`crate::RelationKind`] と同じもの: `satisfy`・`verify`・`frame`・`derivation`・`flow`
+ * - [`crate::RelationKind`] と同じもの: `satisfy`・`verify`・`frame`・`derivation`・`flow`・`dependency`
  * - それ以外: `composition`（部品として持つ）・`definedBy`（用法 → その型の定義）・`allocate`・
- *   `dependency`・`specialize`・`subset`・`redefine`・`reference`
+ *   `specialize`・`subset`・`redefine`・`reference`
  *
  * 送り手が種類を足しても古い受け手が拒まないよう、列挙にせず文字列のままにする。
  * 受け手は、知らない言葉の関係を「そのほかの関係」として扱う。
@@ -334,7 +353,11 @@ kind: string, direction: RelationDirection,
 /**
  * 相手の要素の修飾名。
  */
-other: string, };
+other: string, 
+/**
+ * 依存に付いた印（`#failureOf dependency …` なら `failureOf`）。印の無い関係では省く。
+ */
+metadata?: string, };
 
 export type ElementDetail = { 
 /**

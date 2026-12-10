@@ -23,8 +23,8 @@ pub use manifest::{
     Runtime, View,
 };
 pub use message::{
-    HostMessage, ModelElement, ModelPort, ModelRelation, ModelSnapshot, NotifyLevel, PluginMessage,
-    PortDirection, RelationKind,
+    HostMessage, ModelAttribute, ModelElement, ModelPort, ModelRelation, ModelSnapshot,
+    NotifyLevel, PluginMessage, PortDirection, RelationKind,
 };
 pub use read::{
     DiagramSummary, ElementDetail, ElementRelation, ElementSummary, ProblemReport, ProjectFile,
