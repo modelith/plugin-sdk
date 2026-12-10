@@ -234,7 +234,7 @@ kind: string,
  */
 phase?: string, ports: Array<ModelPort>, 
 /**
- * 特殊化・型の相手の修飾名（`:>`・`:`）。書いた順。
+ * 型と特殊化の相手（`:` と `:>` の後ろ）の名前。書いたとおり（`FMEA::FailureMode` や、import した `FailureMode`）で、書いた順。
  * 古いホストからは届かないので、TypeScript では省ける項目にする。
  */
 supertypes?: Array<string>, 
