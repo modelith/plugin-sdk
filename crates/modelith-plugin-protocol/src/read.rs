@@ -91,9 +91,9 @@ pub struct ElementDetail {
 #[serde(rename_all = "camelCase")]
 pub struct ElementRelation {
     /// 関係の種類。今の言葉は次の 13 個（一般の図に出る関係）。
-    /// - [`crate::RelationKind`] と同じもの: `satisfy`・`verify`・`frame`・`derivation`・`flow`
+    /// - [`crate::RelationKind`] と同じもの: `satisfy`・`verify`・`frame`・`derivation`・`flow`・`dependency`
     /// - それ以外: `composition`（部品として持つ）・`definedBy`（用法 → その型の定義）・`allocate`・
-    ///   `dependency`・`specialize`・`subset`・`redefine`・`reference`
+    ///   `specialize`・`subset`・`redefine`・`reference`
     ///
     /// 送り手が種類を足しても古い受け手が拒まないよう、列挙にせず文字列のままにする。
     /// 受け手は、知らない言葉の関係を「そのほかの関係」として扱う。
@@ -101,6 +101,10 @@ pub struct ElementRelation {
     pub direction: RelationDirection,
     /// 相手の要素の修飾名。
     pub other: String,
+    /// 依存に付いた印（`#failureOf dependency …` なら `failureOf`）。印の無い関係では省く。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "codegen", ts(optional))]
+    pub metadata: Option<String>,
 }
 
 /// 関係の向き（この要素から見て）。

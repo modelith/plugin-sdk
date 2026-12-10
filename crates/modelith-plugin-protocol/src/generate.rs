@@ -101,6 +101,7 @@ fn typescript() -> String {
         PortDirection::decl(&cfg),
         ModelPort::decl(&cfg),
         ModelElement::decl(&cfg),
+        ModelAttribute::decl(&cfg),
         RelationKind::decl(&cfg),
         ModelRelation::decl(&cfg),
         ModelSnapshot::decl(&cfg),

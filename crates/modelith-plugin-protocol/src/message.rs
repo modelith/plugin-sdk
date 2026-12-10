@@ -138,7 +138,7 @@ pub enum NotifyLevel {
 
 /// `didChange` で送る解析結果。
 ///
-/// `apiVersion` が `"0"` の間は互換性を約束しない（0.2.0 で属性値・接続を足す予定）。
+/// `apiVersion` が `"0"` の間は互換性を約束しない。
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "codegen", derive(schemars::JsonSchema, ts_rs::TS))]
 #[serde(rename_all = "camelCase")]
@@ -162,8 +162,27 @@ pub struct ModelElement {
     pub phase: Option<String>,
     #[serde(default)]
     pub ports: Vec<ModelPort>,
+    /// 型と特殊化の相手（`:` と `:>` の後ろ）の名前。書いたとおり（`FMEA::FailureMode` や、import した `FailureMode`）で、書いた順。
+    /// 古いホストからは届かないので、TypeScript では省ける項目にする。
+    #[serde(default)]
+    #[cfg_attr(feature = "codegen", ts(as = "Option<Vec<String>>", optional))]
+    pub supertypes: Vec<String>,
+    /// 値を書いた属性（`attribute :>> severityRating = 6;`）。書いた順。値の無い属性は含めない。
+    #[serde(default)]
+    #[cfg_attr(feature = "codegen", ts(as = "Option<Vec<ModelAttribute>>", optional))]
+    pub attributes: Vec<ModelAttribute>,
     /// テキスト上の位置。
     pub range: Range,
+}
+
+/// 値を書いた属性。値は計算せず、テキストのとおりに渡す（例: `6`・`"湯が沸かない"`・`2 * x`）。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "codegen", derive(schemars::JsonSchema, ts_rs::TS))]
+#[serde(rename_all = "camelCase")]
+pub struct ModelAttribute {
+    pub name: String,
+    /// `=` の右側のテキスト。文字列のリテラルは引用符を含む。
+    pub value: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -200,6 +219,10 @@ pub struct ModelRelation {
     pub from: String,
     /// 受ける側の要素の `key`。
     pub to: String,
+    /// 依存に付いた印（`#failureOf dependency …` なら `failureOf`）。印の無い関係では省く。
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "codegen", ts(optional))]
+    pub metadata: Option<String>,
 }
 
 /// 関係の種類。検査ルールの `incoming` / `outgoing` と同じ言葉。
@@ -212,6 +235,9 @@ pub enum RelationKind {
     Frame,
     Derivation,
     Flow,
+    /// 依存（`dependency`）。印の付いた依存（`#X dependency`）は `metadata` に `X` を持つ。
+    /// `#derivation dependency` は `derivation` として渡し、ここには含めない。
+    Dependency,
 }
 
 #[cfg(test)]
@@ -312,6 +338,56 @@ mod tests {
         assert_eq!(
             value,
             json!({ "name": "p", "type": "Power", "direction": "inout" })
+        );
+    }
+
+    #[test]
+    fn element_from_an_older_host_has_no_supertypes_or_attributes() {
+        // Arrange: a 0.2.0 host does not send `supertypes` or `attributes`
+        let json = r#"{"key":"A","name":"A","kind":"part def","ports":[],
+            "range":{"start":{"line":0,"character":0},"end":{"line":0,"character":1}}}"#;
+        // Act
+        let element: ModelElement = serde_json::from_str(json).unwrap();
+        // Assert
+        assert!(element.supertypes.is_empty());
+        assert!(element.attributes.is_empty());
+    }
+
+    #[test]
+    fn dependency_carries_its_metadata() {
+        // Arrange
+        let relation = ModelRelation {
+            id: "r".to_owned(),
+            kind: RelationKind::Dependency,
+            from: "M".to_owned(),
+            to: "P".to_owned(),
+            metadata: Some("failureOf".to_owned()),
+        };
+        // Act
+        let value = serde_json::to_value(&relation).unwrap();
+        // Assert
+        assert_eq!(
+            value,
+            json!({ "id": "r", "kind": "dependency", "from": "M", "to": "P", "metadata": "failureOf" })
+        );
+    }
+
+    #[test]
+    fn relation_without_metadata_omits_it() {
+        // Arrange
+        let relation = ModelRelation {
+            id: "r".to_owned(),
+            kind: RelationKind::Satisfy,
+            from: "M".to_owned(),
+            to: "P".to_owned(),
+            metadata: None,
+        };
+        // Act
+        let value = serde_json::to_value(&relation).unwrap();
+        // Assert
+        assert_eq!(
+            value,
+            json!({ "id": "r", "kind": "satisfy", "from": "M", "to": "P" })
         );
     }
 

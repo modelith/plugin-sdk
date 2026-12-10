@@ -171,9 +171,34 @@
     }
   ],
   "$defs": {
+    "ModelAttribute": {
+      "description": "値を書いた属性。値は計算せず、テキストのとおりに渡す（例: `6`・`\"湯が沸かない\"`・`2 * x`）。",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "description": "`=` の右側のテキスト。文字列のリテラルは引用符を含む。",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ]
+    },
     "ModelElement": {
       "type": "object",
       "properties": {
+        "attributes": {
+          "description": "値を書いた属性（`attribute :>> severityRating = 6;`）。書いた順。値の無い属性は含めない。",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ModelAttribute"
+          }
+        },
         "key": {
           "description": "要素を指す鍵。`ModelRelation` の `from` / `to` はこの値を使う。",
           "type": "string"
@@ -202,6 +227,14 @@
         "range": {
           "description": "テキスト上の位置。",
           "$ref": "#/$defs/Range"
+        },
+        "supertypes": {
+          "description": "型と特殊化の相手（`:` と `:>` の後ろ）の名前。書いたとおり（`FMEA::FailureMode` や、import した `FailureMode`）で、書いた順。\n古いホストからは届かないので、TypeScript では省ける項目にする。",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
@@ -253,6 +286,13 @@
         "kind": {
           "$ref": "#/$defs/RelationKind"
         },
+        "metadata": {
+          "description": "依存に付いた印（`#failureOf dependency …` なら `failureOf`）。印の無い関係では省く。",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "to": {
           "description": "受ける側の要素の `key`。",
           "type": "string"
@@ -266,7 +306,7 @@
       ]
     },
     "ModelSnapshot": {
-      "description": "`didChange` で送る解析結果。\n\n`apiVersion` が `\"0\"` の間は互換性を約束しない（0.2.0 で属性値・接続を足す予定）。",
+      "description": "`didChange` で送る解析結果。\n\n`apiVersion` が `\"0\"` の間は互換性を約束しない。",
       "type": "object",
       "properties": {
         "elements": {
@@ -336,13 +376,22 @@
     },
     "RelationKind": {
       "description": "関係の種類。検査ルールの `incoming` / `outgoing` と同じ言葉。",
-      "type": "string",
-      "enum": [
-        "satisfy",
-        "verify",
-        "frame",
-        "derivation",
-        "flow"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "satisfy",
+            "verify",
+            "frame",
+            "derivation",
+            "flow"
+          ]
+        },
+        {
+          "description": "依存（`dependency`）。印の付いた依存（`#X dependency`）は `metadata` に `X` を持つ。\n`#derivation dependency` は `derivation` として渡し、ここには含めない。",
+          "type": "string",
+          "const": "dependency"
+        }
       ]
     }
   }

@@ -91,8 +91,15 @@
           "$ref": "#/$defs/RelationDirection"
         },
         "kind": {
-          "description": "関係の種類。今の言葉は次の 13 個（一般の図に出る関係）。\n- [`crate::RelationKind`] と同じもの: `satisfy`・`verify`・`frame`・`derivation`・`flow`\n- それ以外: `composition`（部品として持つ）・`definedBy`（用法 → その型の定義）・`allocate`・\n  `dependency`・`specialize`・`subset`・`redefine`・`reference`\n\n送り手が種類を足しても古い受け手が拒まないよう、列挙にせず文字列のままにする。\n受け手は、知らない言葉の関係を「そのほかの関係」として扱う。",
+          "description": "関係の種類。今の言葉は次の 13 個（一般の図に出る関係）。\n- [`crate::RelationKind`] と同じもの: `satisfy`・`verify`・`frame`・`derivation`・`flow`・`dependency`\n- それ以外: `composition`（部品として持つ）・`definedBy`（用法 → その型の定義）・`allocate`・\n  `specialize`・`subset`・`redefine`・`reference`\n\n送り手が種類を足しても古い受け手が拒まないよう、列挙にせず文字列のままにする。\n受け手は、知らない言葉の関係を「そのほかの関係」として扱う。",
           "type": "string"
+        },
+        "metadata": {
+          "description": "依存に付いた印（`#failureOf dependency …` なら `failureOf`）。印の無い関係では省く。",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "other": {
           "description": "相手の要素の修飾名。",

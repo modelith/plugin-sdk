@@ -20,6 +20,7 @@
   "ports": [{ "name": "checkout", "type": "PaymentPort", "direction": "out" }],
   "relations": [
     { "kind": "satisfy", "direction": "outgoing", "other": "Shop::Requirements::HoldItems" },
-    { "kind": "specialize", "direction": "outgoing", "other": "Shop::Container" }
+    { "kind": "specialize", "direction": "outgoing", "other": "Shop::Container" },
+    { "kind": "dependency", "direction": "incoming", "other": "Shop::Safety::ShelfCollapse", "metadata": "failureOf" }
   ]
 }
