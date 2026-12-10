@@ -8,7 +8,7 @@
   {
     "type": "didChange",
     "version": 3,
-    "text": "part def Motor { port power : Power; }\nrequirement def Torque;\noccurrence def MotorStall :> FailureMode { attribute :>> severityRating = 7; }\n#failureOf dependency from MotorStall to Motor;\n",
+    "text": "part def Motor { port power : Power; }\nrequirement def Torque;\noccurrence def MotorStall :> FMEA::FailureMode { attribute :>> severityRating = 7; }\n#failureOf dependency from MotorStall to Motor;\n",
     "model": {
       "elements": [
         {
@@ -37,7 +37,7 @@
           "ports": [],
           "supertypes": ["FMEA::FailureMode"],
           "attributes": [{ "name": "severityRating", "value": "7" }],
-          "range": { "start": { "line": 2, "character": 0 }, "end": { "line": 2, "character": 77 } }
+          "range": { "start": { "line": 2, "character": 0 }, "end": { "line": 2, "character": 84 } }
         }
       ],
       "relations": [
