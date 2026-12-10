@@ -37,6 +37,9 @@ jobs:
   # 依存の既知の脆弱性（RustSec・npm advisories。npm は配布物に入る依存だけを見る）と、npm の配布物の署名・来歴（provenance）
   audit:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write  # rustsec/audit-check が警告（取り下げられた版など）をチェックとして書き込む。無いと警告だけで失敗する
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
