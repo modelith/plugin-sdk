@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0  # タグが main にあるかを確かめるため
       - name: Tag is on main
         run: |
@@ -41,6 +42,7 @@ jobs:
           components: rustfmt, clippy
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
+          package-manager-cache: false  # a release does not read caches that pull requests could fill
           node-version-file: .nvmrc
           check-latest: true
       - name: Versions match the tag
@@ -70,6 +72,7 @@ jobs:
           toolchain: stable
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
+          package-manager-cache: false  # a release does not read caches that pull requests could fill
           node-version-file: .nvmrc
           check-latest: true
       - run: npm ci --prefix packages/typescript --ignore-scripts --no-audit --no-fund
@@ -111,11 +114,12 @@ jobs:
       # registry-url は渡さない（渡すと、鍵を使う設定が書かれ、結び付けでの認証を妨げる）
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
+          package-manager-cache: false  # a release does not read caches that pull requests could fill
           node-version-file: .nvmrc
           check-latest: true
       - name: Use an npm that can stage a package
         # npm stage publish は npm 11.15.0 から。Node に付いてくる版に頼らず、決めた版を使う（modelith と同じ版）
-        run: npm install --global --ignore-scripts npm@12.2.3
+        run: npm install --global --ignore-scripts npm@12.2.3  # zizmor: ignore[adhoc-packages] a fixed npm version, not a project dependency
       - name: Stage the package on npm
         env:
           GH_TOKEN: ${{ github.token }}
